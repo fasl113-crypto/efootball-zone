@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eFootball Pulse Beta</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #08111f;
+      --bg2: #0d1a2d;
+      --card: rgba(17, 28, 48, 0.9);
+      --line: rgba(255,255,255,0.08);
+      --text: #f5f7ff;
+      --muted: #a8b4d4;
+      --accent: #2de2e6;
+      --accent2: #7c5cff;
+      --good: #4ade80;
+      --warn: #facc15;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(45,226,230,0.12), transparent 25%),
+        radial-gradient(circle at top left, rgba(124,92,255,0.14), transparent 28%),
+        linear-gradient(180deg, var(--bg) 0%, #050b14 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    .navbar {
+      position: sticky; top: 0; z-index: 1000;
+      backdrop-filter: blur(12px);
+      background: rgba(6,11,20,0.78);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 1220px; margin: auto; padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: .5px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .nav-links a {
+      color: var(--muted); padding: 10px 14px; border-radius: 14px; transition: .25s ease;
+    }
+    .nav-links a:hover { color: white; background: rgba(255,255,255,0.06); }
+    .container { max-width: 1220px; margin: auto; padding: 0 20px; }
+    .hero {
+      min-height: 88vh; display: grid; grid-template-columns: 1.1fr .9fr;
+      gap: 28px; align-items: center; padding: 48px 0 24px;
+    }
+    .badge {
+      display: inline-block; padding: 8px 14px; border-radius: 999px; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent2), var(--accent)); box-shadow: var(--shadow);
+    }
+    .hero h1 { font-size: 4rem; line-height: 1.08; margin: 16px 0 14px; }
+    .hero p { color: var(--muted); max-width: 700px; font-size: 1.08rem; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; padding: 14px 22px;
+      border-radius: 16px; font-weight: 800; transition: .25s ease; border: 1px solid transparent;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: white; }
+    .btn-secondary { border-color: var(--line); background: rgba(255,255,255,0.04); }
+    .btn:hover { transform: translateY(-3px); }
+    .hero-side { display: grid; gap: 16px; }
+    .card {
+      background: linear-gradient(180deg, rgba(16,27,46,.98), rgba(10,17,30,.98));
+      border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
+    }
+    .mini-card { padding: 20px; }
+    .mini-card h3 { margin-bottom: 8px; }
+    .mini-card p { color: var(--muted); }
+    section { padding: 28px 0 56px; }
+    .section-head { margin-bottom: 22px; }
+    .section-head h2 { font-size: 2.1rem; margin-bottom: 8px; }
+    .section-head p { color: var(--muted); max-width: 850px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22px; }
+    .story-card, .news-card, .guide-card, .player-card, .video-card {
+      overflow: hidden; transition: .28s ease;
+    }
+    .story-card:hover, .news-card:hover, .guide-card:hover, .player-card:hover, .video-card:hover { transform: translateY(-6px); }
+    .thumb {
+      height: 220px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(124,92,255,.25), rgba(45,226,230,.18));
+      color: white; font-size: 1.1rem; font-weight: 800;
+    }
+    .content { padding: 18px; }
+    .content h3 { margin-bottom: 8px; }
+    .content p { color: var(--muted); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag {
+      font-size: .85rem; padding: 7px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: #dce6ff; border: 1px solid var(--line);
+    }
+    .status-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 18px 20px;
+    }
+    .status-pill {
+      padding: 8px 12px; border-radius: 999px; font-weight: 800; color: #08111f; background: var(--good);
+    }
+    .two-col-feature {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+    }
+    .list { display: grid; gap: 12px; margin-top: 14px; }
+    .list-item {
+      padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,0.03);
+    }
+    .list-item strong { display: block; margin-bottom: 4px; }
+    .newsletter-form { display: grid; gap: 12px; margin-top: 18px; }
+    .newsletter-form input, .newsletter-form select, .newsletter-form textarea {
+      width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04); color: white;
+    }
+    .newsletter-form button {
+      border: 0; border-radius: 14px; padding: 14px 18px; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent2), var(--accent)); color: white; cursor: pointer;
+    }
+    .footer {
+      margin-top: 26px; border-top: 1px solid var(--line); background: rgba(6,11,20,0.7);
+    }
+    .footer-inner {
+      max-width: 1220px; margin: auto; padding: 22px 20px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    @media (max-width: 980px) {
+      .hero, .grid-3, .grid-2, .two-col-feature { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.8rem; }
+      .nav-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="logo">eFootball <span>Pulse</span> Beta</div>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#news">News</a>
+        <a href="#leaks">Leaks</a>
+        <a href="#builds">Builds</a>
+        <a href="#training">Training</a>
+        <a href="#players">Players</a>
+        <a href="#videos">Videos</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home">
+      <div class="hero">
+        <div>
+          <span class="badge">BETA VERSION • NEWS • LEAKS • BUILDS</span>
+          <h1>Your eFootball news and builds hub.</h1>
+          <p>
+            A beta version of an eFootball website focused on news, leaks, player builds, training guides,
+            tactical information, images, videos, and useful updates for fans.
+          </p>
+          <div class="hero-buttons">
+            <a class="btn btn-primary" href="#news">Explore News</a>
+            <a class="btn btn-secondary" href="#builds">See Builds</a>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="card mini-card">
+            <h3>Daily News</h3>
+            <p>Fresh stories, featured updates, event recaps, and important game information.</p>
+          </div>
+          <div class="card mini-card">
+            <h3>Leaks & Early Info</h3>
+            <p>A special area for upcoming cards, event rumors, and early content previews.</p>
+          </div>
+          <div class="card mini-card">
+            <h3>Builds & Training</h3>
+            <p>Quick guides for player progression, role-based builds, and team setup ideas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card status-box">
+        <div>
+          <h3>Beta status</h3>
+          <p style="color: var(--muted);">This is a first concept version. Sections are ready to be expanded with real content later.</p>
+        </div>
+        <div class="status-pill">LIVE BETA</div>
+      </div>
+    </section>
+
+    <section id="news">
+      <div class="section-head">
+        <h2>Latest News</h2>
+        <p>Use this section for update notes, new card releases, event announcements, and meta changes.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card news-card">
+          <div class="thumb">Featured News Image</div>
+          <div class="content">
+            <h3>Update Spotlight</h3>
+            <p>Write a short article about the latest patch, event, or official in-game announcement.</p>
+            <div class="tag-row"><span class="tag">Patch</span><span class="tag">Events</span></div>
+          </div>
+        </article>
+        <article class="card news-card">
+          <div class="thumb">Event Preview</div>
+          <div class="content">
+            <h3>Weekly Event Preview</h3>
+            <p>Highlight the most important event rewards, bonus cards, or limited-time content.</p>
+            <div class="tag-row"><span class="tag">Preview</span><span class="tag">Rewards</span></div>
+          </div>
+        </article>
+        <article class="card news-card">
+          <div class="thumb">Meta Watch</div>
+          <div class="content">
+            <h3>Meta Watch</h3>
+            <p>Explain what changed in the meta and which playstyles or formations look stronger now.</p>
+            <div class="tag-row"><span class="tag">Meta</span><span class="tag">Tactics</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="leaks">
+      <div class="section-head">
+        <h2>Leaks & Rumors</h2>
+        <p>A beta section for upcoming packs, rumored players, and early screenshots. Label rumors clearly.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card story-card">
+          <div class="thumb">Leak Image Placeholder</div>
+          <div class="content">
+            <h3>Potential Upcoming Pack</h3>
+            <p>Use this card for a clean leak summary with a short note about confidence level.</p>
+            <div class="tag-row"><span class="tag">Leak</span><span class="tag">Pack</span><span class="tag">Rumor</span></div>
+          </div>
+        </article>
+        <article class="card story-card">
+          <div class="thumb">Early Player Card</div>
+          <div class="content">
+            <h3>Rumored Special Card</h3>
+            <p>Add the player name, possible stats, and whether the source is strong or uncertain.</p>
+            <div class="tag-row"><span class="tag">Player Leak</span><span class="tag">Special Card</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="builds">
+      <div class="section-head">
+        <h2>Player Builds</h2>
+        <p>Post role-based builds for strikers, wingers, midfielders, defenders, and goalkeepers.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card guide-card">
+          <div class="content">
+            <h3>Creative Playmaker Build</h3>
+            <p>A template for passing-focused attacking midfielders who need control and vision.</p>
+            <div class="list">
+              <div class="list-item"><strong>Best for:</strong> CAM / CMF creators</div>
+              <div class="list-item"><strong>Focus:</strong> Passing, dribbling, balance</div>
+            </div>
+          </div>
+        </article>
+        <article class="card guide-card">
+          <div class="content">
+            <h3>Fast Winger Build</h3>
+            <p>A sample build for wide attackers who need pace, dribbling, and acceleration.</p>
+            <div class="list">
+              <div class="list-item"><strong>Best for:</strong> LWF / RWF speedsters</div>
+              <div class="list-item"><strong>Focus:</strong> Speed, dribble, finishing</div>
+            </div>
+          </div>
+        </article>
+        <article class="card guide-card">
+          <div class="content">
+            <h3>Defensive Wall Build</h3>
+            <p>A setup idea for center-backs and destroyers who need stronger duels and positioning.</p>
+            <div class="list">
+              <div class="list-item"><strong>Best for:</strong> CB / DMF anchors</div>
+              <div class="list-item"><strong>Focus:</strong> Defending, aerial, physical contact</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="training">
+      <div class="section-head">
+        <h2>Training Guides</h2>
+        <p>Explain how to train players depending on role, playstyle, and team plan.</p>
+      </div>
+      <div class="two-col-feature">
+        <div class="card" style="padding:24px;">
+          <h3>How to train by position</h3>
+          <div class="list">
+            <div class="list-item"><strong>Strikers:</strong> Focus on finishing, offensive awareness, acceleration.</div>
+            <div class="list-item"><strong>Wingers:</strong> Prioritize speed, dribbling, and ball control.</div>
+            <div class="list-item"><strong>Midfielders:</strong> Balance passing, stamina, and ball retention.</div>
+            <div class="list-item"><strong>Defenders:</strong> Boost defending, physical contact, and aerial strength.</div>
+          </div>
+        </div>
+        <div class="card" style="padding:24px;">
+          <h3>How to train by tactic</h3>
+          <div class="list">
+            <div class="list-item"><strong>Quick Counter:</strong> Favor speed, positioning, recovery, and direct attack tools.</div>
+            <div class="list-item"><strong>Possession Game:</strong> Favor passing, tight control, and balance.</div>
+            <div class="list-item"><strong>Long Ball Counter:</strong> Favor physicality, headers, and transition pace.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="players">
+      <div class="section-head">
+        <h2>Featured Players</h2>
+        <p>This area can become a mini player database with role, playstyle, strong points, and training ideas.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card player-card">
+          <div class="thumb">Player Card Image</div>
+          <div class="content">
+            <h3>Featured Attacker</h3>
+            <p>Add overall style, best role, key strengths, and suggested build.</p>
+          </div>
+        </article>
+        <article class="card player-card">
+          <div class="thumb">Player Card Image</div>
+          <div class="content">
+            <h3>Featured Midfielder</h3>
+            <p>Add how to use this player, best formation fit, and pros and cons.</p>
+          </div>
+        </article>
+        <article class="card player-card">
+          <div class="thumb">Player Card Image</div>
+          <div class="content">
+            <h3>Featured Defender</h3>
+            <p>Add defensive role, partner fit, and recommended progression points.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="videos">
+      <div class="section-head">
+        <h2>Videos & Visuals</h2>
+        <p>Use this space for short clips, tutorial embeds, screenshots, and comparison visuals.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card video-card">
+          <div class="thumb">Video Placeholder</div>
+          <div class="content">
+            <h3>Build Tutorial Video</h3>
+            <p>Embed a tutorial or add a thumbnail linked to your video content.</p>
+          </div>
+        </article>
+        <article class="card video-card">
+          <div class="thumb">Screenshot Gallery</div>
+          <div class="content">
+            <h3>Card Screenshot Collection</h3>
+            <p>Use multiple screenshots to show card art, stats, and event details.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-head">
+        <h2>Contact & Submissions</h2>
+        <p>Use this beta contact form for article ideas, leak screenshots, player build suggestions, or partnership inquiries.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="padding:24px;">
+          <h3>Submit something</h3>
+          <form class="newsletter-form">
+            <input type="text" placeholder="Your name" />
+            <input type="email" placeholder="Your email" />
+            <select>
+              <option>Choose topic</option>
+              <option>News tip</option>
+              <option>Leak submission</option>
+              <option>Player build</option>
+              <option>Video idea</option>
+            </select>
+            <textarea placeholder="Write your message"></textarea>
+            <button type="button">Send</button>
+          </form>
+        </div>
+        <div class="card" style="padding:24px;">
+          <h3>Beta roadmap</h3>
+          <div class="list">
+            <div class="list-item"><strong>Phase 1:</strong> Clean homepage, news, leaks, builds, and basic guides.</div>
+            <div class="list-item"><strong>Phase 2:</strong> Real player pages, categories, search, and featured articles.</div>
+            <div class="list-item"><strong>Phase 3:</strong> Multi-language mode, favicon, article system, and monetization setup.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>© 2026 eFootball Pulse Beta</div>
+      <div>Beta concept for an eFootball news, leaks, builds, and training website.</div>
+    </div>
+  </footer>
+</body>
+</html>
